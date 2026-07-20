@@ -11,24 +11,3 @@ export interface CommerceProvider {
   getProductBySlug(slug: string): Promise<Product | null>;
   getProductsByCategory(category: string): Promise<Product[]>;
 }
-
-export interface CheckoutLineInput {
-  productId: string;
-  variantId: string;
-  quantity: number;
-}
-
-export interface PaymentResult {
-  ok: boolean;
-  orderId?: string;
-  redirectUrl?: string;
-  error?: string;
-}
-
-export interface PaymentProvider {
-  name: string;
-  createCheckout(
-    lines: CheckoutLineInput[],
-    metadata?: Record<string, string>,
-  ): Promise<PaymentResult>;
-}

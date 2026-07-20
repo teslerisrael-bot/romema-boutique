@@ -1,58 +1,33 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowLeft, Sparkles } from "lucide-react";
 import { siteConfig } from "@/lib/config";
 
 export function HeroSection() {
   return (
-    <section>
-      <div className="relative min-h-[70vh] overflow-hidden bg-ivory sm:min-h-[75vh] lg:min-h-[85vh]">
-        <div className="grain absolute inset-0 opacity-60" aria-hidden="true" />
-
-        <div className="container-lux relative z-10 flex min-h-[70vh] items-end pb-10 pt-28 sm:min-h-[75vh] sm:pb-12 sm:pt-32 lg:min-h-[85vh] lg:pb-16 lg:pt-36">
-        <div className="mx-auto max-w-xl text-center lg:mx-0 lg:max-w-lg lg:text-right">
-          <p className="label-overline hero-fade-in inline-flex items-center gap-2">
-            <Sparkles size={14} /> בוטיק יוקרה לכיסויי ראש
-          </p>
-
-          <h1 className="heading-plain hero-fade-in hero-fade-in-delay-1 mt-3 font-serif text-3xl font-bold leading-[1.28] sm:text-4xl sm:leading-[1.22] lg:text-[2.75rem] lg:leading-[1.18]">
-            <span className="text-gold-sparkle">רבות בנות עשו חייל</span>
-            <br />
-            <span className="heading-rose">ואת עלית על כולנה</span>
-          </h1>
-
-          <p className="hero-fade-in hero-fade-in-delay-2 mx-auto mt-4 max-w-sm text-sm leading-relaxed text-warmgray-600 sm:text-base lg:mx-0">
-            רוממה – מלשון רוממות.
-            <br />
-            מותג יוקרה לכיסויי ראש ואופנה צנועה, שנולד מתוך רצון לרומם כל אישה ולהעניק לה
-            תחושת יופי, כבוד וביטחון, בעבודת יד מוקפדת ובאיכות ללא פשרות
-          </p>
-
-          <div className="hero-fade-in hero-fade-in-delay-3 mt-5 flex flex-col items-center justify-center gap-2.5 sm:flex-row lg:justify-start">
-            <Link href="/shop" className="btn-gold w-full sm:w-auto">
-              לכל המוצרים
-              <ArrowLeft size={18} aria-hidden="true" />
-            </Link>
-            <Link href="/about" className="btn-outline w-full sm:w-auto">
-              רוממה - הסיפור שלי
-            </Link>
-          </div>
-
-          <div className="hero-fade-in hero-fade-in-delay-4 mt-6 flex items-center justify-center gap-6 text-xs text-warmgray-500 lg:justify-start">
-            <div>
-              <p className="font-serif text-xl font-bold heading-gold">100%</p>
-              <p>עבודת יד</p>
-            </div>
-          </div>
+    <section className="w-full">
+      <div className="hero-stage grain">
+        <picture>
+          <source media="(min-width: 768px)" srcSet="/images/hero.jpg" />
+          <img
+            src="/images/hero-mobile.png"
+            alt=""
+            width={681}
+            height={1024}
+            className="hero-bg hero-image-fade-in"
+            decoding="async"
+            fetchPriority="high"
+            draggable={false}
+          />
+        </picture>
+        <div className="hero-content">
+          <HeroCopy />
         </div>
       </div>
-      </div>
 
-      {/* Marquee */}
-      <div className="border-y border-warmgray-200/60 bg-ivory/40 py-3">
+      <div className="border-t border-warmgray-200 bg-white py-3">
         <div className="flex gap-12 overflow-hidden whitespace-nowrap">
-          <div className="flex animate-marquee-rtl gap-12 text-sm font-medium text-warmgray-500">
+          <div className="flex animate-marquee-rtl gap-12 text-base font-medium text-warmgray-600 sm:text-sm">
             {Array.from({ length: 2 }).map((_, g) => (
               <div key={g} className="flex gap-12">
                 <span>✦ משלוח חינם בהזמנה מעל {siteConfig.shipping.freeShippingThreshold} ₪</span>
@@ -67,5 +42,45 @@ export function HeroSection() {
         </div>
       </div>
     </section>
+  );
+}
+
+function HeroCopy() {
+  return (
+    <div className="hero-copy">
+      <div className="hero-headline-block">
+        <div className="hero-overline-group hero-fade-in">
+          <p className="hero-overline label-overline">בוטיק יוקרה לכיסויי ראש</p>
+          <div className="hero-star-divider hero-fade-in-delay-1" aria-hidden="true">
+            <span className="hero-star-divider-line" />
+            <span className="hero-star-divider-star">✦</span>
+            <span className="hero-star-divider-line" />
+          </div>
+        </div>
+
+        <h1 className="hero-fade-in hero-fade-in-delay-1 hero-title">
+          <span className="block text-balance">רבות בנות עשו חיל</span>
+          <span className="hero-title-accent mt-1 block text-balance sm:mt-1.5">ואת עלית על כולנה</span>
+        </h1>
+      </div>
+
+      <div className="hero-fade-in hero-fade-in-delay-2 hero-subtitle" dir="ltr">
+        <p className="mb-2 font-serif text-base tracking-[0.3em] uppercase text-warmgray-800 sm:text-lg md:text-xl">
+          ROMEMA
+        </p>
+        <p>Luxury in every detail.</p>
+        <p>Confidence in every look.</p>
+        <p>Elegance in every woman.</p>
+      </div>
+
+      <div className="hero-fade-in hero-fade-in-delay-3 hero-actions">
+        <Link href="/shop" className="btn hero-btn-primary">
+          לכל הקולקציה ←
+        </Link>
+        <Link href="/about" className="btn hero-btn-secondary">
+          הסיפור שלנו
+        </Link>
+      </div>
+    </div>
   );
 }

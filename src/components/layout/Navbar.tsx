@@ -64,11 +64,11 @@ export function Navbar() {
       )}
     >
       {/* Announcement bar */}
-      <div className="bg-warmgray-900 text-ivory">
+      <div className="bg-blush-400 text-ivory">
         <div className="container-lux flex items-center justify-center gap-2 py-2 text-center text-[12px] tracking-wide sm:text-[13px]">
-          <span className="text-champagne-300">✦</span>
+          <span className="text-ivory/90">✦</span>
           משלוח חינם בהזמנה מעל {siteConfig.shipping.freeShippingThreshold} ₪ · אריזת מתנה בכל קניה
-          <span className="text-champagne-300">✦</span>
+          <span className="text-ivory/90">✦</span>
         </div>
       </div>
 

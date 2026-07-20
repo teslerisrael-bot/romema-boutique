@@ -1,7 +1,7 @@
 "use client";
 
 import { motion, useInView, type Variants } from "framer-motion";
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { SCROLL_RESTORED_EVENT } from "@/lib/scrollRestoration";
 
 interface RevealProps {
@@ -47,7 +47,7 @@ function useRevealVisibility(margin: ViewportMargin, once: boolean) {
     setRestoredInView(true);
   }, [margin]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     checkVisibility();
     window.addEventListener(SCROLL_RESTORED_EVENT, checkVisibility);
     return () => window.removeEventListener(SCROLL_RESTORED_EVENT, checkVisibility);

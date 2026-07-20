@@ -4,6 +4,7 @@ import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
 import { Minus, Plus, ShoppingBag, Trash2, X } from "lucide-react";
 import { useCart } from "@/context/CartContext";
+import { getWhatsAppOrderUrl } from "@/lib/whatsapp-order";
 import { formatPrice } from "@/lib/utils";
 import { siteConfig } from "@/lib/config";
 import { ProductImage } from "@/components/ui/ProductImage";
@@ -14,6 +15,7 @@ export function CartDrawer() {
     setOpen,
     lines,
     subtotal,
+    total,
     count,
     updateQuantity,
     removeItem,
@@ -192,13 +194,15 @@ export function CartDrawer() {
                   </span>
                 </div>
                 <div className="space-y-2">
-                  <Link
-                    href="/checkout"
+                  <a
+                    href={getWhatsAppOrderUrl(lines, total)}
+                    target="_blank"
+                    rel="noopener noreferrer"
                     onClick={() => setOpen(false)}
                     className="btn-primary w-full"
                   >
-                    למעבר לתשלום
-                  </Link>
+                    סיום הזמנה
+                  </a>
                   <Link
                     href="/cart"
                     onClick={() => setOpen(false)}

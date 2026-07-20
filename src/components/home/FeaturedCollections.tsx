@@ -5,7 +5,7 @@ import { CategoryCard } from "@/components/CategoryCard";
 
 export function FeaturedCollections() {
   return (
-    <section className="bg-cream py-20 sm:py-28">
+    <section className="py-20 sm:py-28">
       <div className="container-lux">
         <SectionHeading
           overline="הקולקציות שלנו"

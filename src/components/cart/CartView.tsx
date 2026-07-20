@@ -3,12 +3,13 @@
 import Link from "next/link";
 import { Minus, Plus, ShoppingBag, Trash2 } from "lucide-react";
 import { useCart } from "@/context/CartContext";
+import { getWhatsAppOrderUrl } from "@/lib/whatsapp-order";
 import { formatPrice } from "@/lib/utils";
 import { ProductImage } from "@/components/ui/ProductImage";
 import { OrderSummary } from "./OrderSummary";
 
 export function CartView() {
-  const { lines, updateQuantity, removeItem } = useCart();
+  const { lines, total, updateQuantity, removeItem } = useCart();
 
   if (lines.length === 0) {
     return (
@@ -118,9 +119,14 @@ export function CartView() {
 
       <div className="lg:col-span-1">
         <OrderSummary>
-          <Link href="/checkout" className="btn-primary w-full">
-            למעבר לתשלום
-          </Link>
+          <a
+            href={getWhatsAppOrderUrl(lines, total)}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="btn-primary w-full"
+          >
+            סיום הזמנה
+          </a>
         </OrderSummary>
       </div>
     </div>

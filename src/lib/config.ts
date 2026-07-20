@@ -24,9 +24,9 @@ export const siteConfig = {
 
   social: {
     instagram: `https://instagram.com/${
-      process.env.NEXT_PUBLIC_INSTAGRAM_HANDLE ?? "romema.boutique"
+      process.env.NEXT_PUBLIC_INSTAGRAM_HANDLE ?? "israel_tesler"
     }`,
-    instagramHandle: process.env.NEXT_PUBLIC_INSTAGRAM_HANDLE ?? "romema.boutique",
+    instagramHandle: process.env.NEXT_PUBLIC_INSTAGRAM_HANDLE ?? "israel_tesler",
     facebook: "https://facebook.com/romema.boutique",
     tiktok: "https://tiktok.com/@romema.boutique",
   },
@@ -66,7 +66,7 @@ export const shippingMethods: ShippingMethod[] = [
   },
 ];
 
-// קודי קופון לדוגמה (בייצור יגיעו ממערכת הסליקה / החנות)
+// קודי קופון לדוגמה
 export const coupons: Coupon[] = [
   { code: "ROMEMA10", percentOff: 10, description: "10% הנחה לחברות המועדון" },
   { code: "WELCOME15", percentOff: 15, description: "15% הנחה להזמנה ראשונה" },

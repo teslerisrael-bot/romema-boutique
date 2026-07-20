@@ -137,7 +137,21 @@ export function Footer() {
             <p>
               © {new Date().getFullYear()} {siteConfig.name}. כל הזכויות שמורות.
             </p>
-            <p className="mt-1 text-ivory/35">נבנה על ידי ישראל טסלר</p>
+            <p className="mt-2 text-xs text-ivory/35">
+              נבנה על ידי{" "}
+              <a
+                href={whatsappLink(
+                  `היי, שלום! 😊
+ראיתי את האתר שבנית וממש אהבתי את העבודה. אשמח לשמוע פרטים על בניית אתר לעסק שלי, להבין איך התהליך עובד ומה האפשרויות.`,
+                  "972522248288",
+                )}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-sm font-semibold text-champagne-300 underline decoration-champagne-300/60 underline-offset-[3px] transition-colors hover:text-champagne-200 hover:decoration-champagne-200"
+              >
+                ישראל טסלר
+              </a>
+            </p>
           </div>
           <div className="flex gap-5">
             <Link href="/faq" className="hover:text-ivory/80">

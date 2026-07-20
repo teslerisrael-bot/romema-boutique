@@ -8,4 +8,4 @@ import { localProvider } from "./local";
 
 export const commerce: CommerceProvider = localProvider;
 
-export type { CommerceProvider, PaymentProvider } from "./types";
+export type { CommerceProvider } from "./types";

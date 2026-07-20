@@ -7,12 +7,17 @@ import type { Product } from "@/lib/types";
 import { cn, discountPercent, formatPrice } from "@/lib/utils";
 import { StarRating } from "@/components/ui/StarRating";
 import { useCart } from "@/context/CartContext";
+import {
+  computeCartTotal,
+  getWhatsAppOrderUrl,
+  projectCartLines,
+} from "@/lib/whatsapp-order";
 import { useWishlist } from "@/context/WishlistContext";
 import { siteConfig, whatsappLink } from "@/lib/config";
 import { getCategory } from "@/data/categories";
 
 export function ProductBuyBox({ product }: { product: Product }) {
-  const { addItem } = useCart();
+  const { addItem, lines, appliedCoupon, shippingMethod } = useCart();
   const { has, toggle } = useWishlist();
   const [variantId, setVariantId] = useState(product.variants[0].id);
   const [quantity, setQuantity] = useState(1);
@@ -30,6 +35,21 @@ export function ProductBuyBox({ product }: { product: Product }) {
 
   const handleBuyNow = () => {
     addItem(product.id, variantId, quantity, { openDrawer: false });
+    const projectedLines = projectCartLines(lines, product, variantId, quantity);
+    const projectedSubtotal = projectedLines.reduce(
+      (sum, line) => sum + line.lineTotal,
+      0,
+    );
+    const projectedTotal = computeCartTotal(
+      projectedSubtotal,
+      appliedCoupon,
+      shippingMethod,
+    );
+    window.open(
+      getWhatsAppOrderUrl(projectedLines, projectedTotal),
+      "_blank",
+      "noopener,noreferrer",
+    );
   };
 
   const category = getCategory(product.category);
@@ -168,9 +188,9 @@ export function ProductBuyBox({ product }: { product: Product }) {
           </button>
         </div>
 
-        <Link href="/checkout" onClick={handleBuyNow} className="btn-gold w-full">
+        <button type="button" onClick={handleBuyNow} className="btn-gold w-full">
           קנייה מהירה
-        </Link>
+        </button>
 
         <a
           href={waHref}

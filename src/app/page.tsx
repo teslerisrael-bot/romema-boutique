@@ -6,12 +6,12 @@ import { ContactCta } from "@/components/home/ContactCta";
 
 export default function HomePage() {
   return (
-    <>
+    <div className="bg-[#a28d7a]">
       <HeroSection />
       <FeaturedCollections />
       <BestSellers />
       <InstagramFeed />
       <ContactCta />
-    </>
+    </div>
   );
 }
