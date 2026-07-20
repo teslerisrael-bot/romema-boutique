@@ -6,7 +6,7 @@ import { siteConfig } from "@/lib/config";
 export function HeroSection() {
   return (
     <section className="w-full">
-      <div className="hero-stage grain">
+      <div className="hero-stage">
         <picture>
           <source media="(min-width: 768px)" srcSet="/images/hero.jpg" />
           <img
@@ -20,6 +20,7 @@ export function HeroSection() {
             draggable={false}
           />
         </picture>
+        <div className="grain absolute inset-0 z-[2]" aria-hidden="true" />
         <div className="hero-content">
           <HeroCopy />
         </div>
@@ -78,7 +79,7 @@ function HeroCopy() {
           לכל הקולקציה ←
         </Link>
         <Link href="/about" className="btn hero-btn-secondary">
-          הסיפור שלנו
+          הסיפור שלי
         </Link>
       </div>
     </div>
