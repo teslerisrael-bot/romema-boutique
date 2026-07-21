@@ -414,12 +414,14 @@ body.a11y-big-targets :is(main, header, footer, nav) button:not(.a11y-widget-roo
   border: 0;
 }
 
-@media (max-width: 480px) {
+@media (max-width: 767px) {
   .a11y-widget-root {
-    bottom: 1rem;
+    bottom: calc(5.75rem + env(safe-area-inset-bottom, 0px));
     right: 1rem;
   }
+}
 
+@media (max-width: 480px) {
   .a11y-widget-panel {
     width: calc(100vw - 2rem);
     max-height: 75vh;

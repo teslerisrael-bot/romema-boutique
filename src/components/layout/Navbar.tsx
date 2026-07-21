@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -23,6 +23,8 @@ const navLinks = [
 
 export function Navbar() {
   const pathname = usePathname();
+  const headerRef = useRef<HTMLElement>(null);
+  const scrolledRef = useRef(false);
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
@@ -34,10 +36,56 @@ export function Navbar() {
     setMounted(true);
   }, []);
 
+  useLayoutEffect(() => {
+    const header = headerRef.current;
+    if (!header) return;
+
+    const syncLayoutMetrics = () => {
+      document.documentElement.style.setProperty(
+        "--mobile-header-height",
+        `${header.offsetHeight}px`,
+      );
+      document.documentElement.style.setProperty(
+        "--viewport-height",
+        `${window.innerHeight}px`,
+      );
+    };
+
+    syncLayoutMetrics();
+
+    const onOrientationChange = () => {
+      requestAnimationFrame(syncLayoutMetrics);
+    };
+
+    window.addEventListener("orientationchange", onOrientationChange);
+    return () => window.removeEventListener("orientationchange", onOrientationChange);
+  }, []);
+
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 20);
-    onScroll();
+    const desktopQuery = window.matchMedia("(min-width: 768px)");
+    if (!desktopQuery.matches) return;
+
+    const updateScrolled = () => {
+      const y = window.scrollY;
+      const next = scrolledRef.current ? y > 8 : y > 32;
+      if (next === scrolledRef.current) return;
+      scrolledRef.current = next;
+      setScrolled(next);
+    };
+
+    let ticking = false;
+    const onScroll = () => {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(() => {
+        updateScrolled();
+        ticking = false;
+      });
+    };
+
+    updateScrolled();
     window.addEventListener("scroll", onScroll, { passive: true });
+
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
@@ -55,12 +103,15 @@ export function Navbar() {
   }, [mobileOpen]);
 
   return (
+    <>
     <header
+      ref={headerRef}
       className={cn(
-        "sticky top-0 z-40 w-full transition-all duration-500",
+        "site-header fixed inset-x-0 top-0 z-40 w-full bg-ivory shadow-soft md:sticky md:shadow-none",
+        "md:transition-[background-color,box-shadow] md:duration-200",
         scrolled
-          ? "bg-ivory/90 shadow-soft backdrop-blur-md"
-          : "bg-transparent",
+          ? "md:bg-ivory/90 md:shadow-soft md:backdrop-blur-md"
+          : "md:bg-transparent",
       )}
     >
       {/* Announcement bar */}
@@ -74,7 +125,10 @@ export function Navbar() {
 
       <nav className="container-lux flex items-center justify-between gap-4 py-4">
         {/* Logo */}
-        <Link href="/" className="group flex flex-col items-center leading-none">
+        <Link href="/" className="group flex flex-col items-start leading-none">
+          <span className="text-[10px] tracking-[0.4em] text-champagne-600">
+            בס״ד
+          </span>
           <span className="font-serif text-2xl font-bold tracking-tight heading-gold sm:text-3xl">
             {siteConfig.name}
           </span>
@@ -168,7 +222,7 @@ export function Navbar() {
           >
             <ShoppingBag size={20} />
             {count > 0 ? (
-              <span className="absolute -left-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-champagne-500 px-1 text-[10px] font-bold text-white">
+              <span className="absolute -left-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-blush-400 px-1 text-[10px] font-bold text-white">
                 {count}
               </span>
             ) : null}
@@ -250,5 +304,7 @@ export function Navbar() {
           )
         : null}
     </header>
+    <div className="site-header-spacer md:hidden" aria-hidden="true" />
+    </>
   );
 }

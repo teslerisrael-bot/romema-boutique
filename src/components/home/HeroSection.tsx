@@ -5,7 +5,7 @@ import { siteConfig } from "@/lib/config";
 
 export function HeroSection() {
   return (
-    <section className="w-full">
+    <section className="hero-section w-full">
       <div className="hero-stage">
         <picture>
           <source media="(min-width: 768px)" srcSet="/images/hero.jpg" />
@@ -26,7 +26,7 @@ export function HeroSection() {
         </div>
       </div>
 
-      <div className="border-t border-warmgray-200 bg-white py-3">
+      <div className="hero-marquee border-t border-warmgray-200 bg-white py-3">
         <div className="flex gap-12 overflow-hidden whitespace-nowrap">
           <div className="flex animate-marquee-rtl gap-12 text-base font-medium text-warmgray-600 sm:text-sm">
             {Array.from({ length: 2 }).map((_, g) => (
@@ -60,18 +60,16 @@ function HeroCopy() {
         </div>
 
         <h1 className="hero-fade-in hero-fade-in-delay-1 hero-title">
-          <span className="block text-balance">רבות בנות עשו חיל</span>
+          <span className="hero-title-gold block text-balance">רבות בנות עשו חיל</span>
           <span className="hero-title-accent mt-1 block text-balance sm:mt-1.5">ואת עלית על כולנה</span>
         </h1>
       </div>
 
       <div className="hero-fade-in hero-fade-in-delay-2 hero-subtitle" dir="ltr">
-        <p className="mb-2 font-serif text-base tracking-[0.3em] uppercase text-warmgray-800 sm:text-lg md:text-xl">
-          ROMEMA
-        </p>
-        <p>Luxury in every detail.</p>
-        <p>Confidence in every look.</p>
-        <p>Elegance in every woman.</p>
+        <h2 className="hero-brand-title">ROMEMA</h2>
+        <p className="hero-brand-line">Luxury in every detail.</p>
+        <p className="hero-brand-line">Confidence in every look.</p>
+        <p className="hero-brand-line">Elegance in every woman.</p>
       </div>
 
       <div className="hero-fade-in hero-fade-in-delay-3 hero-actions">
