@@ -14,7 +14,13 @@ import {
   toFullPath,
 } from "@/lib/scrollRestoration";
 
-type SortOption = "featured" | "price-asc" | "price-desc" | "rating" | "newest";
+type SortOption =
+  | "featured"
+  | "bestsellers"
+  | "price-asc"
+  | "price-desc"
+  | "rating"
+  | "newest";
 
 function isCategorySlug(value: string | null): value is CategorySlug {
   return value !== null && value in categoryMap;
@@ -26,11 +32,19 @@ function parseCategory(value: string | null): CategorySlug | "all" {
 
 const sortOptions: { value: SortOption; label: string }[] = [
   { value: "featured", label: "מומלצים" },
+  { value: "bestsellers", label: "המבוקשים ביותר" },
   { value: "newest", label: "החדשים ביותר" },
   { value: "price-asc", label: "מחיר: מהנמוך לגבוה" },
   { value: "price-desc", label: "מחיר: מהגבוה לנמוך" },
   { value: "rating", label: "הדירוג הגבוה ביותר" },
 ];
+
+function parseSort(value: string | null): SortOption {
+  if (value && sortOptions.some((option) => option.value === value)) {
+    return value as SortOption;
+  }
+  return "featured";
+}
 
 export function ShopClient({ products }: { products: Product[] }) {
   const router = useRouter();
@@ -43,17 +57,14 @@ export function ShopClient({ products }: { products: Product[] }) {
     () => parseCategory(categoryParam),
   );
   const [query, setQuery] = useState("");
-  const [sort, setSort] = useState<SortOption>("featured");
-  const [onlyBestsellers, setOnlyBestsellers] = useState(
-    sortParam === "bestsellers",
-  );
+  const [sort, setSort] = useState<SortOption>(() => parseSort(sortParam));
 
   useEffect(() => {
     setActiveCategory(parseCategory(categoryParam));
   }, [categoryParam]);
 
   useEffect(() => {
-    setOnlyBestsellers(sortParam === "bestsellers");
+    setSort(parseSort(sortParam));
   }, [sortParam]);
 
   const changeCategory = (category: CategorySlug | "all") => {
@@ -77,14 +88,32 @@ export function ShopClient({ products }: { products: Product[] }) {
     router.replace(nextPath, { scroll: false });
   };
 
+  const changeSort = (nextSort: SortOption) => {
+    const params = new URLSearchParams(searchParams.toString());
+    if (nextSort === "featured") {
+      params.delete("sort");
+    } else {
+      params.set("sort", nextSort);
+    }
+
+    const search = params.toString();
+    const nextPath = toFullPath(pathname, search);
+    const currentPath = getCurrentPath();
+
+    setSort(nextSort);
+
+    if (currentPath === nextPath) return;
+
+    saveScrollPosition(currentPath);
+    recordInternalNavigation(currentPath, nextPath);
+    router.replace(nextPath, { scroll: false });
+  };
+
   const filtered = useMemo(() => {
     let list = [...products];
 
     if (activeCategory !== "all") {
       list = list.filter((p) => p.category === activeCategory);
-    }
-    if (onlyBestsellers) {
-      list = list.filter((p) => p.isBestSeller);
     }
     if (query.trim()) {
       const q = query.trim().toLowerCase();
@@ -94,6 +123,12 @@ export function ShopClient({ products }: { products: Product[] }) {
           p.shortDescription.toLowerCase().includes(q) ||
           p.tags.some((t) => t.toLowerCase().includes(q)),
       );
+    }
+
+    if (sort === "bestsellers") {
+      list = list.filter((p) => p.isBestSeller);
+      list.sort((a, b) => Number(!!b.isFeatured) - Number(!!a.isFeatured));
+      return list;
     }
 
     switch (sort) {
@@ -113,7 +148,7 @@ export function ShopClient({ products }: { products: Product[] }) {
         list.sort((a, b) => Number(!!b.isFeatured) - Number(!!a.isFeatured));
     }
     return list;
-  }, [products, activeCategory, query, sort, onlyBestsellers]);
+  }, [products, activeCategory, query, sort]);
 
   return (
     <div>
@@ -125,6 +160,7 @@ export function ShopClient({ products }: { products: Product[] }) {
             className="absolute right-4 top-1/2 -translate-y-1/2 text-warmgray-400"
           />
           <input
+            id="shop-search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="חיפוש מטפחת, צבע או סגנון..."
@@ -145,7 +181,7 @@ export function ShopClient({ products }: { products: Product[] }) {
           <SlidersHorizontal size={16} className="text-warmgray-500" />
           <select
             value={sort}
-            onChange={(e) => setSort(e.target.value as SortOption)}
+            onChange={(e) => changeSort(e.target.value as SortOption)}
             className="rounded-full border border-warmgray-200 bg-white px-4 py-2.5 text-sm outline-none focus:border-champagne-400"
           >
             {sortOptions.map((o) => (
@@ -188,6 +224,7 @@ export function ShopClient({ products }: { products: Product[] }) {
 
       <p className="mt-6 text-sm text-warmgray-500">
         {filtered.length} מוצרים
+        {sort === "bestsellers" ? " · מסונן לרב מכר" : ""}
       </p>
 
       <ProductGrid products={filtered} className="mt-6" />

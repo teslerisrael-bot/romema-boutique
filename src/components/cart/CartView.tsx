@@ -9,7 +9,15 @@ import { ProductImage } from "@/components/ui/ProductImage";
 import { OrderSummary } from "./OrderSummary";
 
 export function CartView() {
-  const { lines, total, updateQuantity, removeItem } = useCart();
+  const {
+    lines,
+    total,
+    discount,
+    shippingCost,
+    shippingMethod,
+    updateQuantity,
+    removeItem,
+  } = useCart();
 
   if (lines.length === 0) {
     return (
@@ -120,7 +128,12 @@ export function CartView() {
       <div className="lg:col-span-1">
         <OrderSummary>
           <a
-            href={getWhatsAppOrderUrl(lines, total)}
+            href={getWhatsAppOrderUrl(lines, {
+              orderTotal: total,
+              discount,
+              shippingCost,
+              shippingMethodName: shippingMethod.name,
+            })}
             target="_blank"
             rel="noopener noreferrer"
             className="btn-primary w-full"

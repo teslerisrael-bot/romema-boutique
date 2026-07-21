@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useId, useRef } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
 import { Minus, Plus, ShoppingBag, Trash2, X } from "lucide-react";
@@ -9,12 +10,27 @@ import { formatPrice } from "@/lib/utils";
 import { siteConfig } from "@/lib/config";
 import { ProductImage } from "@/components/ui/ProductImage";
 
+function getFocusableElements(container: HTMLElement): HTMLElement[] {
+  return Array.from(
+    container.querySelectorAll<HTMLElement>(
+      'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+    ),
+  ).filter((el) => !el.hasAttribute("disabled") && el.offsetParent !== null);
+}
+
 export function CartDrawer() {
+  const headingId = useId();
+  const drawerRef = useRef<HTMLElement>(null);
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const previousFocusRef = useRef<HTMLElement | null>(null);
   const {
     isOpen,
     setOpen,
     lines,
     subtotal,
+    discount,
+    shippingCost,
+    shippingMethod,
     total,
     count,
     updateQuantity,
@@ -23,6 +39,62 @@ export function CartDrawer() {
   } = useCart();
 
   const remaining = siteConfig.shipping.freeShippingThreshold - subtotal;
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [isOpen]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+
+    previousFocusRef.current = document.activeElement as HTMLElement | null;
+    closeButtonRef.current?.focus();
+
+    const drawer = drawerRef.current;
+    if (!drawer) return;
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        setOpen(false);
+        return;
+      }
+
+      if (e.key !== "Tab") return;
+
+      const items = getFocusableElements(drawer);
+      if (items.length === 0) return;
+
+      const first = items[0];
+      const last = items[items.length - 1];
+
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    };
+
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("keydown", onKeyDown);
+      previousFocusRef.current?.focus();
+    };
+  }, [isOpen, setOpen]);
+
+  const orderDetails = {
+    orderTotal: total,
+    discount,
+    shippingCost,
+    shippingMethodName: shippingMethod.name,
+  };
 
   return (
     <AnimatePresence>
@@ -34,8 +106,13 @@ export function CartDrawer() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={() => setOpen(false)}
+            aria-hidden="true"
           />
           <motion.aside
+            ref={drawerRef}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby={headingId}
             className="fixed inset-y-0 left-0 z-50 flex w-full max-w-md flex-col bg-ivory shadow-lux"
             initial={{ x: "-100%" }}
             animate={{ x: 0 }}
@@ -43,11 +120,15 @@ export function CartDrawer() {
             transition={{ type: "tween", duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
           >
             <header className="flex items-center justify-between border-b border-warmgray-100 px-6 py-5">
-              <h2 className="flex items-center gap-2 font-serif text-xl font-semibold">
+              <h2
+                id={headingId}
+                className="flex items-center gap-2 font-serif text-xl font-semibold"
+              >
                 <ShoppingBag size={20} className="text-champagne-500" />
                 סל הקניות ({count})
               </h2>
               <button
+                ref={closeButtonRef}
                 type="button"
                 onClick={() => setOpen(false)}
                 aria-label="סגירה"
@@ -195,7 +276,7 @@ export function CartDrawer() {
                 </div>
                 <div className="space-y-2">
                   <a
-                    href={getWhatsAppOrderUrl(lines, total)}
+                    href={getWhatsAppOrderUrl(lines, orderDetails)}
                     target="_blank"
                     rel="noopener noreferrer"
                     onClick={() => setOpen(false)}

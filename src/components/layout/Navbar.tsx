@@ -198,7 +198,7 @@ export function Navbar() {
         <div className="flex items-center gap-1">
           <Link
             href="/shop"
-            aria-label="חיפוש"
+            aria-label="לחנות"
             className="hidden rounded-full p-2.5 text-warmgray-700 transition-colors hover:bg-warmgray-100 sm:block"
           >
             <Search size={20} />

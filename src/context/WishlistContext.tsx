@@ -8,6 +8,7 @@ import {
   useMemo,
   useState,
 } from "react";
+import { products } from "@/data/products";
 
 const STORAGE_KEY = "romema_wishlist_v1";
 
@@ -39,7 +40,10 @@ export function WishlistProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) setIds(parseWishlistIds(raw));
+      if (raw) {
+        const validIds = new Set(products.map((product) => product.id));
+        setIds(parseWishlistIds(raw).filter((id) => validIds.has(id)));
+      }
     } catch {
       /* ignore */
     }

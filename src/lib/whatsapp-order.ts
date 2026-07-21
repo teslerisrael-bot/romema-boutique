@@ -3,13 +3,24 @@ import type { Coupon, Product, ShippingMethod } from "@/lib/types";
 import { siteConfig, whatsappLink } from "@/lib/config";
 import { formatPrice } from "@/lib/utils";
 
+export interface CartOrderDetails {
+  orderTotal: number;
+  discount?: number;
+  shippingCost?: number;
+  shippingMethodName?: string;
+}
+
 export function buildCartOrderMessage(
   lines: CartLine[],
-  orderTotal: number,
+  details: CartOrderDetails,
 ): string {
+  const { orderTotal, discount = 0, shippingCost = 0, shippingMethodName } =
+    details;
+
   const productBlocks = lines.map((line) => {
     const block = [
       `• ${line.product.name}`,
+      `גוון: ${line.variantName}`,
       `כמות: ${line.quantity}`,
       `מחיר ליחידה: ${formatPrice(line.product.price)}`,
     ];
@@ -21,11 +32,26 @@ export function buildCartOrderMessage(
     return block.join("\n");
   });
 
+  const summaryLines = [""];
+
+  if (discount > 0) {
+    summaryLines.push(`הנחה: -${formatPrice(discount)}`);
+  }
+
+  if (shippingMethodName) {
+    summaryLines.push(
+      `משלוח (${shippingMethodName}): ${
+        shippingCost === 0 ? "חינם" : formatPrice(shippingCost)
+      }`,
+    );
+  }
+
+  summaryLines.push(`סה"כ לתשלום: ${formatPrice(orderTotal)}`);
+
   return [
     `שלום ${siteConfig.name}, אשמח להזמין:`,
     ...productBlocks,
-    "",
-    `סה"כ לתשלום: ${formatPrice(orderTotal)}`,
+    ...summaryLines,
   ].join("\n");
 }
 
@@ -90,8 +116,8 @@ export function projectCartLines(
 
 export function getWhatsAppOrderUrl(
   lines: CartLine[],
-  orderTotal: number,
+  details: CartOrderDetails,
   phone = siteConfig.contact.whatsapp,
 ): string {
-  return whatsappLink(buildCartOrderMessage(lines, orderTotal), phone);
+  return whatsappLink(buildCartOrderMessage(lines, details), phone);
 }

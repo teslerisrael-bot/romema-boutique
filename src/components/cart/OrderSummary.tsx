@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Tag, X } from "lucide-react";
 import { useCart } from "@/context/CartContext";
+import { shippingMethods } from "@/lib/config";
 import { formatPrice } from "@/lib/utils";
 
 export function OrderSummary({
@@ -21,6 +22,7 @@ export function OrderSummary({
     applyCoupon,
     removeCoupon,
     shippingMethod,
+    setShippingMethodId,
   } = useCart();
   const [code, setCode] = useState("");
   const [feedback, setFeedback] = useState<{ ok: boolean; message: string } | null>(
@@ -109,8 +111,31 @@ export function OrderSummary({
             accent="text-champagne-700"
           />
         ) : null}
+        <div className="flex flex-col gap-2">
+          <dt className="text-warmgray-600">משלוח</dt>
+          <dd>
+            <select
+              value={shippingMethod.id}
+              onChange={(e) =>
+                setShippingMethodId(
+                  e.target.value as (typeof shippingMethods)[number]["id"],
+                )
+              }
+              className="w-full rounded-xl border border-warmgray-200 bg-ivory px-3 py-2 text-sm outline-none focus:border-champagne-400"
+            >
+              {shippingMethods.map((method) => (
+                <option key={method.id} value={method.id}>
+                  {method.name} —{" "}
+                  {method.price === 0
+                    ? "חינם"
+                    : formatPrice(method.price)}
+                </option>
+              ))}
+            </select>
+          </dd>
+        </div>
         <Row
-          label={`משלוח (${shippingMethod.name})`}
+          label="עלות משלוח"
           value={shippingCost === 0 ? "חינם" : formatPrice(shippingCost)}
         />
       </dl>

@@ -19,13 +19,16 @@ import { getCategory } from "@/data/categories";
 export function ProductBuyBox({ product }: { product: Product }) {
   const { addItem, lines, appliedCoupon, shippingMethod } = useCart();
   const { has, toggle } = useWishlist();
-  const [variantId, setVariantId] = useState(product.variants[0].id);
+  const [variantId, setVariantId] = useState(
+    () => product.variants.find((v) => v.inStock)?.id ?? product.variants[0].id,
+  );
   const [quantity, setQuantity] = useState(1);
   const [added, setAdded] = useState(false);
 
   const variant = product.variants.find((v) => v.id === variantId)!;
   const discount = discountPercent(product.price, product.compareAtPrice);
   const wished = has(product.id);
+  const canPurchase = product.inStock && variant.inStock;
 
   const handleAdd = () => {
     addItem(product.id, variantId, quantity);
@@ -40,13 +43,29 @@ export function ProductBuyBox({ product }: { product: Product }) {
       (sum, line) => sum + line.lineTotal,
       0,
     );
+    const projectedDiscount = appliedCoupon
+      ? Math.round((projectedSubtotal * appliedCoupon.percentOff) / 100)
+      : 0;
+    const freeShippingEligible =
+      projectedSubtotal >= siteConfig.shipping.freeShippingThreshold;
+    const projectedShippingCost =
+      shippingMethod.id === "pickup"
+        ? 0
+        : freeShippingEligible
+          ? 0
+          : shippingMethod.price;
     const projectedTotal = computeCartTotal(
       projectedSubtotal,
       appliedCoupon,
       shippingMethod,
     );
     window.open(
-      getWhatsAppOrderUrl(projectedLines, projectedTotal),
+      getWhatsAppOrderUrl(projectedLines, {
+        orderTotal: projectedTotal,
+        discount: projectedDiscount,
+        shippingCost: projectedShippingCost,
+        shippingMethodName: shippingMethod.name,
+      }),
       "_blank",
       "noopener,noreferrer",
     );
@@ -161,8 +180,18 @@ export function ProductBuyBox({ product }: { product: Product }) {
 
       {/* Actions */}
       <div className="mt-8 space-y-3">
+        {!canPurchase ? (
+          <p className="rounded-xl bg-warmgray-100 px-4 py-3 text-center text-sm font-medium text-warmgray-700">
+            אזל מהמלאי
+          </p>
+        ) : null}
         <div className="flex gap-3">
-          <button type="button" onClick={handleAdd} className="btn-primary flex-1">
+          <button
+            type="button"
+            onClick={handleAdd}
+            disabled={!canPurchase}
+            className="btn-primary flex-1"
+          >
             {added ? (
               <>
                 <Check size={18} /> נוסף לסל
@@ -188,7 +217,12 @@ export function ProductBuyBox({ product }: { product: Product }) {
           </button>
         </div>
 
-        <button type="button" onClick={handleBuyNow} className="btn-gold w-full">
+        <button
+          type="button"
+          onClick={handleBuyNow}
+          disabled={!canPurchase}
+          className="btn-gold w-full"
+        >
           קנייה מהירה
         </button>
 

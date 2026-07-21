@@ -11,7 +11,7 @@ export function HeroSection() {
           <source media="(min-width: 768px)" srcSet="/images/hero.jpg" />
           <img
             src="/images/hero-mobile.png"
-            alt=""
+            alt="מטפחות וכיסויי ראש יוקרתיים מבוטיק רוממה"
             width={681}
             height={1024}
             className="hero-bg hero-image-fade-in"

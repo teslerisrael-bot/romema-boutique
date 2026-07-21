@@ -13,12 +13,17 @@ export function FaqAccordion({ items }: { items: FaqItem[] }) {
     <div className="divide-y divide-warmgray-100 rounded-3xl border border-warmgray-100 bg-white px-2">
       {items.map((item, i) => {
         const isOpen = open === i;
+        const buttonId = `faq-button-${i}`;
+        const panelId = `faq-panel-${i}`;
+
         return (
           <div key={item.question} className="px-4">
             <button
+              id={buttonId}
               onClick={() => setOpen(isOpen ? null : i)}
               className="flex w-full items-center justify-between gap-4 py-5 text-right"
               aria-expanded={isOpen}
+              aria-controls={panelId}
             >
               <span
                 className={cn(
@@ -37,6 +42,9 @@ export function FaqAccordion({ items }: { items: FaqItem[] }) {
             <AnimatePresence initial={false}>
               {isOpen && (
                 <motion.div
+                  id={panelId}
+                  role="region"
+                  aria-labelledby={buttonId}
                   initial={{ height: 0, opacity: 0 }}
                   animate={{ height: "auto", opacity: 1 }}
                   exit={{ height: 0, opacity: 0 }}

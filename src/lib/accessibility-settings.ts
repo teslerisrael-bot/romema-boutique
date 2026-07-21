@@ -40,7 +40,12 @@ export function loadSettings(): AccessibilitySettings {
     const raw = localStorage.getItem(A11Y_STORAGE_KEY);
     if (!raw) return { ...DEFAULT_SETTINGS };
     const parsed = JSON.parse(raw) as Partial<AccessibilitySettings>;
-    return { ...DEFAULT_SETTINGS, ...parsed };
+    const merged = { ...DEFAULT_SETTINGS, ...parsed };
+    merged.fontSizeIndex = Math.min(
+      Math.max(merged.fontSizeIndex ?? 0, 0),
+      FONT_SIZE_LEVELS.length - 1,
+    );
+    return merged;
   } catch {
     return { ...DEFAULT_SETTINGS };
   }

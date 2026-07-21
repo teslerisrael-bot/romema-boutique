@@ -2,8 +2,7 @@
 
 import { useState } from "react";
 import { Send } from "lucide-react";
-
-const WHATSAPP_PHONE = "972533454205";
+import { whatsappLink } from "@/lib/config";
 
 export function ContactForm() {
   const [form, setForm] = useState({
@@ -30,7 +29,7 @@ export function ContactForm() {
 📌 נושא: ${subject}
 💬 הודעה: ${message}`;
 
-    const url = `https://wa.me/${WHATSAPP_PHONE}?text=${encodeURIComponent(text)}`;
+    const url = whatsappLink(text);
     window.open(url, "_blank", "noopener,noreferrer");
 
     setForm({

@@ -377,7 +377,7 @@
       letter-spacing: clamp(0.3em, 3.6vw, 0.46em);
       line-height: 1.25;
       text-align: center;
-      white-space: nowrap;
+      white-space: normal;
       padding-inline: 0;
     }
 
@@ -411,14 +411,14 @@
       margin-bottom: 0.2rem;
       font-size: clamp(0.88rem, 2.8vw, 0.98rem);
       letter-spacing: clamp(0.24em, 2.6vw, 0.36em);
-      white-space: nowrap;
+      white-space: normal;
     }
 
     .hero-brand-line {
       font-size: clamp(0.76rem, 2.5vw, 0.86rem);
       line-height: 1.28;
       letter-spacing: clamp(0.05em, 1.4vw, 0.12em);
-      white-space: nowrap;
+      white-space: normal;
     }
 
     .hero-actions {
