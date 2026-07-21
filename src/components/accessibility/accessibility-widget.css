@@ -1,13 +1,13 @@
 /* ── Accessibility Widget — prefixed, isolated styles ── */
 
 :root {
-  --a11y-primary: #005fcc;
-  --a11y-primary-dark: #004494;
+  --a11y-primary: #e4928d;
+  --a11y-primary-dark: #d6726c;
   --a11y-bg: #ffffff;
   --a11y-text: #1a1a1a;
   --a11y-muted: #5a5a5a;
   --a11y-border: #e0e0e0;
-  --a11y-active: #e8f2ff;
+  --a11y-active: #fceeed;
   --a11y-shadow: 0 8px 32px rgba(0, 0, 0, 0.18);
   --a11y-radius: 12px;
   --a11y-z: 9999;
